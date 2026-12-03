@@ -4,6 +4,7 @@ from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from actions.utils import create_action
 from .forms import ImageCreateForm
 from .models import Image
 
@@ -17,6 +18,7 @@ def image_create(request):
             new_image.user = request.user
             new_image.save()
             messages.success(request, 'Изображение добавлено')
+            create_action(request.user, 'добавил(а) изображение', new_image)
             return redirect(new_image.get_absolute_url())
         else:
             messages.error(request, 'Ошибка при добавлении изображения')
@@ -40,6 +42,7 @@ def image_like(request):
             image = Image.objects.get(id=image_id)
             if action == 'like':
                 image.users_like.add(request.user)
+                create_action(request.user, 'поставил(а) лайк', image)
             else:
                 image.users_like.remove(request.user)
             return JsonResponse({'status': 'ok'})

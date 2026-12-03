@@ -29,5 +29,15 @@
             или <a href="{% url 'password_change' %}">сменить пароль</a>.
         </p>
     </section>
+    <section class="action-feed">
+        <h2>Что нового</h2>
+        <div id="action-list">
+            {% for action in actions %}
+                {% include "actions/action/detail.html" %}
+            {% empty %}
+                <p class="image-list-empty">Пока нет новостей</p>
+            {% endfor %}
+        </div>
+    </section>
 </main>
 {% endblock %}

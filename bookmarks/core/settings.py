@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'easy_thumbnails',
 
     'images',
+    'actions',
 ]
 
 MIDDLEWARE = [

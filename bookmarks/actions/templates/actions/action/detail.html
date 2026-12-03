@@ -1,0 +1,47 @@
+{% load thumbnail %}
+
+{% with user=action.user %}
+<div class="action">
+    <div class="images">
+        {% if user.profile.photo %}
+            {% thumbnail user.profile.photo 80x80 crop="smart" as im %}
+            <a href="{{ user.get_absolute_url }}">
+                <img src="{{ im.url }}" alt="{{ user.get_full_name|default:user.username }}">
+            </a>
+        {% endif %}
+        {% if action.target %}
+            {% with target=action.target %}
+                {% if target.image %}
+                    {% thumbnail target.image 80x80 crop="smart" as im %}
+                    <a href="{{ target.get_absolute_url }}">
+                        <img src="{{ im.url }}" alt="{{ target.title }}">
+                    </a>
+                {% endif %}
+            {% endwith %}
+        {% endif %}
+    </div>
+    <div class="info">
+        <p>
+            <span class="date">{{ action.created_at|timesince }} назад</span>
+            <br>
+            <a href="{{ user.get_absolute_url }}">
+                {{ user.get_full_name|default:user.username }}
+            </a>
+            {{ action.verb }}
+            {% if action.target %}
+                {% with target=action.target %}
+                    <a href="{{ target.get_absolute_url }}">
+                        {% if target.title %}
+                            {{ target.title }}
+                        {% elif target.get_full_name %}
+                            {{ target.get_full_name }}
+                        {% else %}
+                            {{ target.username }}
+                        {% endif %}
+                    </a>
+                {% endwith %}
+            {% endif %}
+        </p>
+    </div>
+</div>
+{% endwith %}
