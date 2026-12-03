@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load thumbnail %}
+
+{% block title %}Пользователи{% endblock %}
+
+{% block content %}
+<main class="page page-images">
+    <h1>Пользователи</h1>
+    <div id="people-list" class="people-list">
+        {% for user in users %}
+            {% with name=user.get_full_name|default:user.username %}
+                <a class="people-card" href="{{ user.get_absolute_url }}">
+                    {% if user.profile.photo %}
+                        <img src="{% thumbnail user.profile.photo 180x180 crop='smart' %}" alt="">
+                    {% else %}
+                        <span class="people-fallback" aria-hidden="true">{{ name|first|upper }}</span>
+                    {% endif %}
+                    <span class="people-name">{{ name }}</span>
+                </a>
+            {% endwith %}
+        {% empty %}
+            <p class="image-list-empty">Пока нет пользователей</p>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}

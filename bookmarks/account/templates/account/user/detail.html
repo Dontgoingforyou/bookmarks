@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static thumbnail russian_pluralize %}
+
+{% block title %}{{ user.get_full_name|default:user.username }}{% endblock %}
+
+{% block content %}
+<main class="page">
+    <section class="auth-card profile-card">
+
+        {% with name=user.get_full_name|default:user.username %}
+            {% if user.profile.photo %}
+                <img class="profile-photo" src="{% thumbnail user.profile.photo 180x180 crop='smart' %}" alt="">
+            {% else %}
+                <span class="profile-fallback" aria-hidden="true">{{ name|first|upper }}</span>
+            {% endif %}
+            <h1>{{ name }}</h1>
+            <p class="auth-lead">{{ user.username }}</p>
+        {% endwith %}
+
+        {% with total_followers=user.followers.count total_following=user.following.count %}
+            <div class="profile-stats">
+                <p class="profile-stat" data-stat="followers">
+                    <span class="profile-stat-count">{{ total_followers }}</span>
+                    <span class="profile-stat-label">подписчик{{ total_followers|russian_pluralize:",а,ов" }}</span>
+                </p>
+                <p class="profile-stat">
+                    <span class="profile-stat-count">{{ total_following }}</span>
+                    {{ total_following|russian_pluralize:"подписка,подписки,подписок" }}
+                </p>
+            </div>
+            {% if request.user != user %}
+                <button type="button"
+                        class="follow-button"
+                        data-url="{% url 'user_follow' %}"
+                        data-id="{{ user.id }}"
+                        data-action="{% if request.user in user.followers.all %}unfollow{% else %}follow{% endif %}">
+                    {% if request.user in user.followers.all %}
+                        Отписаться
+                    {% else %}
+                        Подписаться
+                    {% endif %}
+                </button>
+            {% endif %}
+        {% endwith %}
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/user-follow.js' %}" defer></script>
+{% endblock %}

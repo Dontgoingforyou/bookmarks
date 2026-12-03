@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+from django.urls import reverse_lazy
 from dotenv import load_dotenv
 from social_core.pipeline import DEFAULT_AUTH_PIPELINE
 
@@ -148,4 +149,8 @@ MAILERS = {
             'use_ssl': email_use_ssl,
         },
     },
+}
+
+ABSOLUTE_URL_OVERRIDES = {
+    'auth.user': lambda u: reverse_lazy('user_detail', args=[u.username]),
 }
