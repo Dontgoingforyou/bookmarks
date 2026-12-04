@@ -1,43 +1,52 @@
 {% extends "base.html" %}
-{% load russian_pluralize %}
+{% load bookmarklet_href russian_pluralize static %}
 {% block title %}Панель управления{% endblock %}
 {% block content %}
-<main class="page">
-    <section class="auth-card dashboard">
-        <h1>Панель управления</h1>
-        {% with total_images_created=request.user.images_created.count %}
+<main class="workspace">
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Сегодня</p>
+            <h1>Панель управления</h1>
             <p class="auth-lead">Добро пожаловать, {{ user.username }}.</p>
-            <p>
-                Вы добавили {{ total_images_created }}
-                изображени{{ total_images_created|russian_pluralize:"е,я,й" }}.
-            </p>
-        {% endwith %}
-        <p>Перетащите ссылку на панель инструментов:</p>
-        <p>
-            <a href="javascript:(function(){if(window.bookmarkletLaunch){bookmarkletLaunch();}else{document.body.appendChild(document.createElement('script')).src='https://localhost:8000/static/js/bookmarklet.js?r='+Math.floor(Math.random()*9999999999999999);}})();" class="bookmarklet">Добавить закладку</a>
-        </p>
-        <details class="bookmarklet-help">
-            <summary>Если панели закладок не видно</summary>
-            <ul>
-                <li>Chrome, Edge, Яндекс, Opera и Brave: Ctrl+Shift+B. На Mac — Cmd+Shift+B.</li>
-                <li>Firefox: правый клик по панели адреса, затем «Панель закладок» и «Всегда показывать».</li>
-                <li>Safari: «Вид», затем «Показать панель избранного», или Cmd+Shift+B.</li>
-            </ul>
-        </details>
-        <p class="dashboard-links">
-            Вы можете <a href="{% url 'edit' %}">редактировать ваш аккаунт</a>
-            или <a href="{% url 'password_change' %}">сменить пароль</a>.
-        </p>
-    </section>
-    <section class="action-feed">
-        <h2>Что нового</h2>
-        <div id="action-list">
-            {% for action in actions %}
-                {% include "actions/action/detail.html" %}
-            {% empty %}
-                <p class="image-list-empty">Пока нет новостей</p>
-            {% endfor %}
         </div>
-    </section>
+    </header>
+    <div class="workspace-grid">
+        <section class="panel dashboard">
+            {% with total_images_created=request.user.images_created.count %}
+                <p class="stat-number">{{ total_images_created }}</p>
+                <p>изображени{{ total_images_created|russian_pluralize:"е,я,й" }} в вашей коллекции.</p>
+            {% endwith %}
+            <p>Перетащите кнопку на панель закладок браузера:</p>
+            <p>
+                <a href="{% bookmarklet_href %}" class="bookmarklet">Добавить закладку</a>
+            </p>
+            <details class="bookmarklet-help">
+                <summary>Если панели закладок не видно</summary>
+                <ul>
+                    <li>Chrome, Edge, Яндекс, Opera и Brave: Ctrl+Shift+B. На Mac — Cmd+Shift+B.</li>
+                    <li>Firefox: правый клик по панели адреса, затем «Панель закладок» и «Всегда показывать».</li>
+                    <li>Safari: «Вид», затем «Показать панель избранного», или Cmd+Shift+B.</li>
+                </ul>
+            </details>
+            <p class="dashboard-links">
+                <a href="{% url 'edit' %}">Редактировать аккаунт</a>
+                <a href="{% url 'password_change' %}">Сменить пароль</a>
+            </p>
+        </section>
+        <section class="panel action-feed">
+            <h2>Что нового</h2>
+            <div id="action-list">
+                {% for action in actions %}
+                    {% include "actions/action/detail.html" %}
+                {% empty %}
+                    <p class="image-list-empty">Пока нет новостей</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
 </main>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/bookmarklet-page.js' %}" defer></script>
 {% endblock %}

@@ -34,6 +34,10 @@ def test_dashboard_hides_own_actions_and_strangers_when_following(client):
     assert 'Чужое' in page
     assert 'Своё' not in page
     assert 'Дальнее' not in page
+    assert 'href="javascript:' in page
+    assert 'static/js/bookmarklet.js' not in page
+    assert 'js/bookmarklet-page.js' in page
+    assert 'Добавить изображение' in page
 
 
 @pytest.mark.django_db
