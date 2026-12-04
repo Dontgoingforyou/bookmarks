@@ -16,5 +16,6 @@ def fake_redis(monkeypatch):
     from tests.support import FakeRedis
 
     redis = FakeRedis()
+    monkeypatch.setattr('images.utils.r', redis)
     monkeypatch.setattr('images.views.r', redis)
     return redis

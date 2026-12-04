@@ -1,8 +1,5 @@
 import logging
 
-import redis
-
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -14,10 +11,10 @@ from django.views.decorators.http import require_POST
 from actions.utils import create_action
 from .forms import ImageCreateForm
 from .models import Image
+from .utils import count_image_view, r
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
-r = redis.Redis(host=settings.REDIS_HOST, port=settings.REDIS_PORT, db=settings.REDIS_DB)
 
 
 @login_required
@@ -46,8 +43,7 @@ def image_detail(request, id, slug):
         id=id,
         slug=slug,
     )
-    total_views = r.incr(f'image:{image.id}:views')
-    r.zincrby('image_ranking', 1, image.id)
+    total_views = count_image_view(request, image)
     return render(request, 'images/image/detail.html', {'section': 'images', 'image': image, 'total_views': total_views})
 
 
@@ -72,6 +68,7 @@ def image_like(request):
 
 @login_required
 def image_list(request):
+    """Пустая следующая страница для догрузки отвечает пустым телом."""
     images = Image.objects.fetch_mode(FETCH_PEERS)
     paginator = Paginator(images, 8)
     page = request.GET.get('page')
@@ -91,6 +88,7 @@ def image_list(request):
 
 @login_required
 def image_ranking(request):
+    """Порядок берётся из Redis: выборка из базы его не сохраняет."""
     image_ranking = r.zrange('image_ranking', 0, 9, desc=True)
     image_ranking_ids = [int(id) for id in image_ranking]
     most_viewed = list(Image.objects.filter(id__in=image_ranking_ids).fetch_mode(FETCH_PEERS))

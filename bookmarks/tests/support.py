@@ -27,10 +27,22 @@ class FakeRedis:
         self.values[key] = int(self.values.get(key, 0)) + 1
         return self.values[key]
 
+    def get(self, key):
+        return self.values.get(key)
+
+    def set(self, key, value, nx=False, ex=None):
+        if nx and key in self.values:
+            return None
+        self.values[key] = value
+        return True
+
     def zincrby(self, name, amount, member):
         scores = self.zsets.setdefault(name, {})
         scores[str(member)] = scores.get(str(member), 0) + amount
         return scores[str(member)]
+
+    def zscore(self, name, member):
+        return self.zsets.get(name, {}).get(str(member))
 
     def zrange(self, name, start, end, desc=False):
         scores = self.zsets.get(name, {})
