@@ -1,9 +1,13 @@
+import logging
+
 import requests
 
 from django.core.files.base import ContentFile
 from django.utils.text import slugify
 from django import forms
 from .models import Image
+
+logger = logging.getLogger(__name__)
 
 
 class ImageCreateForm(forms.ModelForm):
@@ -38,9 +42,11 @@ class ImageCreateForm(forms.ModelForm):
             )
             response.raise_for_status()
         except requests.RequestException:
-            raise forms.ValidationError('Не удалось скачать изображение.')
+            logger.info('Изображение по ссылке не скачалось')
+            raise forms.ValidationError('Не удалось скачать изображение.') from None
         content_type = response.headers.get('Content-Type', '')
         if not content_type.startswith('image/'):
+            logger.info('По ссылке нет изображения')
             raise forms.ValidationError('По ссылке нет изображения.')
         return response.content
 

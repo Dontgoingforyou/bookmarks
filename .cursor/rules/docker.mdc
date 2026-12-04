@@ -1,0 +1,14 @@
+---
+description: Локальный запуск сайта и базы
+globs: "**/Dockerfile,**/docker-compose*.yml,**/.env*,**/docker/**"
+alwaysApply: false
+---
+
+# Docker
+
+Локальный стенд — `docker-compose.yml` в корне: Django, PostgreSQL и Redis. Образ сайта не содержит секретов и `.env`. Переменные приходят снаружи.
+
+- Данные базы — named volume `mysocialsite_pgdata`, картинки — `mysocialsite_media`. Не каталог репозитория.
+- Внутри сети compose база — хост `db`, порт `5432`. Redis — хост `redis`, порт `6379`. Порты на хосте берутся из `POSTGRES_PORT` и `REDIS_PORT`.
+- Сайт слушает https://127.0.0.1:8000. Entrypoint готовит сертификат и не применяет миграции: их запускают вручную с хоста.
+- `make up` и `make down` — те же команды, что описаны в Makefile.

@@ -41,7 +41,7 @@ services:
       - "127.0.0.1:8000:8000"
       - "[::1]:8000:8000"
     volumes:
-      - ./bookmarks/media:/app/bookmarks/media
+      - mysocialsite_media:/app/bookmarks/media
       - ./bookmarks/cert.crt:/app/bookmarks/cert.crt:ro
       - ./bookmarks/cert.key:/app/bookmarks/cert.key:ro
     depends_on:
@@ -52,3 +52,4 @@ services:
 
 volumes:
   mysocialsite_pgdata:
+  mysocialsite_media:

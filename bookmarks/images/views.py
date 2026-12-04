@@ -1,3 +1,5 @@
+import logging
+
 import redis
 
 from django.conf import settings
@@ -14,6 +16,7 @@ from .forms import ImageCreateForm
 from .models import Image
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 r = redis.Redis(host=settings.REDIS_HOST, port=settings.REDIS_PORT, db=settings.REDIS_DB)
 
 
@@ -25,6 +28,7 @@ def image_create(request):
             new_image = form.save(commit=False)
             new_image.user = request.user
             new_image.save()
+            logger.info('Изображение %s сохранено', new_image.id)
             messages.success(request, 'Изображение добавлено')
             create_action(request.user, 'добавил(а) изображение', new_image)
             return redirect(new_image.get_absolute_url())
@@ -62,7 +66,7 @@ def image_like(request):
                 image.users_like.remove(request.user)
             return JsonResponse({'status': 'ok'})
         except Image.DoesNotExist:
-            pass
+            return JsonResponse({'status': 'error'})
     return JsonResponse({'status': 'error'})
 
 

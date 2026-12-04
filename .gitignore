@@ -3,6 +3,9 @@ env/
 __pycache__/
 *.py[cod]
 db.sqlite3
+*.dump
+.coverage
 bookmarks/media/
 bookmarks/cert.crt
 bookmarks/cert.key
+.vscode/settings.json
