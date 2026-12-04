@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 
 
 class EmailAuthBackend:
-    """ Аутентификация по email. """
+    """Вход по почте. Если почта есть у двух пользователей, ни один не входит."""
 
     def authenticate(self, request, username=None, password=None):
         try:

@@ -23,6 +23,7 @@ class ImageCreateForm(forms.ModelForm):
         return path.rsplit('.', 1)[-1].lower()
 
     def clean_url(self):
+        """Файл скачивается здесь: битая ссылка не доходит до сохранения."""
         url = self.cleaned_data['url']
         valid_extensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']
         extension = self.image_extension(url)

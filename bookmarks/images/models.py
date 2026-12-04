@@ -38,6 +38,7 @@ class Image(models.Model):
         return self.title
 
     def save(self, *args, **kwargs):
+        """Пустой slugify, как у кириллического заголовка, заменяется на image."""
         if not self.slug:
             self.slug = slugify(self.title) or 'image'
         super().save(*args, **kwargs)

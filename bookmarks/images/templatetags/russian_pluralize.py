@@ -5,6 +5,7 @@ register = template.Library()
 
 @register.filter
 def russian_pluralize(number, variants):
+    """Три формы через запятую, выбор по русским правилам."""
     forms = [variant.strip() for variant in variants.split(',')]
     number = abs(int(number))
     if number % 10 == 1 and number % 100 != 11:

@@ -5,6 +5,7 @@ from .models import Action
 
 
 def create_action(user, verb, target=None):
+    """Похожее действие того же человека за последнюю минуту не пишется снова."""
     now = timezone.now()
     last_minute = now - datetime.timedelta(seconds=60)
     similar_actions = Action.objects.filter(

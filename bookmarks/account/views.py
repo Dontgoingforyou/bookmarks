@@ -15,6 +15,7 @@ User = get_user_model()
 
 @login_required
 def dashboard(request):
+    """Без подписок лента показывает действия всех, кроме своих."""
     actions = Action.objects.exclude(user=request.user)
     following_ids = request.user.following.values_list('id', flat=True)
     if following_ids:
