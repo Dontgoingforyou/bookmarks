@@ -5,8 +5,16 @@
 
 {% block content %}
 <main class="page page-images">
-    <h1>Изображения</h1>
-    <p><a href="{% url 'images:ranking' %}">Лучшие изображения</a></p>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Коллекция</p>
+            <h1>Изображения</h1>
+        </div>
+        <div class="page-actions">
+            <a class="pill" href="{% url 'images:create' %}">Добавить</a>
+            <a class="pill pill-quiet" href="{% url 'images:ranking' %}">Лучшие изображения</a>
+        </div>
+    </header>
     <div id="image-list" class="image-list">
         {% partialdef cards inline %}
             {% for image in images %}

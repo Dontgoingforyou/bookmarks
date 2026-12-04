@@ -67,3 +67,18 @@ def test_detail_shows_whether_the_visitor_liked_the_image(client, fake_redis):
     response = client.get(image.get_absolute_url())
 
     assert 'Убрать лайк' in response.content.decode()
+    assert image.image.url in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_detail_folds_extra_likes_into_a_count(client, fake_redis):
+    author = get_user_model().objects.create_user('author', password='secret-pass-1')
+    image = save_image(author, 'Цветок')
+    for name in ('one', 'two', 'three', 'four'):
+        person = get_user_model().objects.create_user(name, password='secret-pass-1')
+        image.users_like.add(person)
+
+    page = client.get(image.get_absolute_url()).content.decode()
+
+    assert page.count('class="image-like"') == 4
+    assert '+1' in page

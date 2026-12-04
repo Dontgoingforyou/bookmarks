@@ -19,10 +19,12 @@ const csrfToken = () => {
 
 const likeLabel = (action) => (action === 'like' ? 'Поставить лайк' : 'Убрать лайк');
 
-const renderLikeRow = (userId, name, photoUrl) => {
-    const row = document.createElement('div');
+const renderLikeRow = (userId, name, photoUrl, profileUrl) => {
+    const row = document.createElement('a');
     row.className = 'image-like';
     row.dataset.userId = userId;
+    row.href = profileUrl || '#';
+    row.title = name;
 
     if (photoUrl) {
         const image = document.createElement('img');
@@ -37,10 +39,24 @@ const renderLikeRow = (userId, name, photoUrl) => {
         row.append(fallback);
     }
 
-    const nameNode = document.createElement('p');
-    nameNode.textContent = name;
-    row.append(nameNode);
     return row;
+};
+
+const refreshLikesOverflow = (list) => {
+    const extra = list.querySelectorAll('.image-like').length - 3;
+    let more = list.querySelector('.image-likes-more');
+    if (extra > 0) {
+        if (!more) {
+            more = document.createElement('span');
+            more.className = 'image-likes-more';
+            list.append(more);
+        }
+        more.textContent = `+${extra}`;
+        return;
+    }
+    if (more) {
+        more.remove();
+    }
 };
 
 const updateLikesList = (button, liked) => {
@@ -60,14 +76,22 @@ const updateLikesList = (button, liked) => {
         if (empty) {
             empty.remove();
         }
-        list.append(renderLikeRow(userId, button.dataset.name, button.dataset.photo));
+        const row = renderLikeRow(userId, button.dataset.name, button.dataset.photo, button.dataset.profile);
+        const more = list.querySelector('.image-likes-more');
+        if (more) {
+            more.before(row);
+        } else {
+            list.append(row);
+        }
+        refreshLikesOverflow(list);
         return;
     }
 
     if (existing) {
         existing.remove();
     }
-    if (!list.children.length) {
+    refreshLikesOverflow(list);
+    if (!list.querySelector('.image-like')) {
         const empty = document.createElement('p');
         empty.className = 'image-likes-empty';
         empty.textContent = 'Пока никто не отметил';

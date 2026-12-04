@@ -25,3 +25,4 @@ def test_list_renders_heading(client, user):
 
     assert response.status_code == 200
     assert 'Изображения' in response.content.decode()
+    assert response.content.decode().count(reverse('images:create')) == 1

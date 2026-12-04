@@ -4,15 +4,16 @@
 {% block title %}{{ image.title }}{% endblock %}
 
 {% block content %}
-<main class="page">
+<main class="page page-detail">
+    <div class="detail-layout">
+    <a class="detail-frame" href="{{ image.image.url }}">
+        <img class="image-detail" src="{{ image.image.url }}" alt="{{ image.title }}">
+    </a>
     <section class="auth-card">
         <h1>{{ image.title }}</h1>
         {% if image.description %}
             <div class="auth-lead">{{ image.description|linebreaks }}</div>
         {% endif %}
-        <a href="{{ image.image.url }}">
-            <img class="image-detail" src="{% thumbnail image.image 300x0 %}" alt="{{ image.title }}">
-        </a>
         {% with total_likes=image.total_likes user_likes=image.users_like.all %}
             <div class="image-likes">
                 <p class="image-likes-count">
@@ -30,6 +31,7 @@
                    data-id="{{ image.id }}"
                    data-user-id="{{ request.user.id }}"
                    data-name="{{ request.user.get_full_name|default:request.user.username }}"
+                   data-profile="{% if request.user.is_authenticated %}{{ request.user.get_absolute_url }}{% endif %}"
                    data-photo="{% if request.user.is_authenticated and request.user.profile.photo %}{{ request.user.profile.photo.url }}{% endif %}"
                    data-action="{% if request.user in user_likes %}un{% endif %}like">
                     {% if request.user in user_likes %}
@@ -41,23 +43,26 @@
                 <div class="image-likes-list">
                     {% for user in user_likes %}
                         {% with name=user.get_full_name|default:user.username %}
-                            <div class="image-like" data-user-id="{{ user.id }}">
+                            <a class="image-like" data-user-id="{{ user.id }}" href="{{ user.get_absolute_url }}" title="{{ name }}">
                                 {% if user.profile.photo %}
-                                    <img src="{{ user.profile.photo.url }}" alt="">
+                                    <img src="{% thumbnail user.profile.photo 96x96 crop='smart' %}" alt="">
                                 {% else %}
                                     <span class="image-like-fallback" aria-hidden="true">{{ name|first|upper }}</span>
                                 {% endif %}
-                                <p>{{ name }}</p>
-                            </div>
+                            </a>
                         {% endwith %}
                     {% empty %}
                         <p class="image-likes-empty">Пока никто не отметил</p>
                     {% endfor %}
+                    {% if user_likes|length > 3 %}
+                        <span class="image-likes-more">+{{ user_likes|length|add:"-3" }}</span>
+                    {% endif %}
                 </div>
             </div>
         {% endwith %}
         <p class="auth-extra"><a href="{{ image.url }}">Источник</a></p>
     </section>
+    </div>
 </main>
 {% endblock %}
 

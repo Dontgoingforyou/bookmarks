@@ -1,0 +1,12 @@
+{% load static %}
+{% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+            <li class="{{ message.tags }}">
+                <span>{{ message }}</span>
+                <button type="button" class="close" aria-label="Закрыть">×</button>
+            </li>
+        {% endfor %}
+    </ul>
+    <script src="{% static 'js/messages.js' %}" defer></script>
+{% endif %}

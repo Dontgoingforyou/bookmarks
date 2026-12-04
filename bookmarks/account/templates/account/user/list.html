@@ -5,7 +5,12 @@
 
 {% block content %}
 <main class="page page-images">
-    <h1>Пользователи</h1>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Подписки</p>
+            <h1>Люди</h1>
+        </div>
+    </header>
     <div id="people-list" class="people-list">
         {% for user in users %}
             {% with name=user.get_full_name|default:user.username %}

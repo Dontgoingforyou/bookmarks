@@ -3,18 +3,29 @@
 {% block title %}Добавить изображение{% endblock %}
 
 {% block content %}
-<main class="page">
-    <section class="auth-card">
-        <h1>Добавить изображение</h1>
-        <p class="auth-lead">Укажите заголовок, ссылку и описание.</p>
-        {% if form.url.value %}
-            <img class="image-preview" src="{{ form.url.value }}" alt="{{ form.title.value }}">
-        {% endif %}
-        <form class="auth-form" method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Добавить</button>
-        </form>
-    </section>
+<main class="workspace">
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Изображения</p>
+            <h1>Добавить изображение</h1>
+        </div>
+    </header>
+    <div class="workspace-grid">
+        <section class="panel">
+            <p class="auth-lead">Укажите заголовок, ссылку и описание.</p>
+            <form class="auth-form" method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit">Добавить</button>
+            </form>
+        </section>
+        <section class="panel preview-panel">
+            {% if form.url.value %}
+                <img class="image-preview" src="{{ form.url.value }}" alt="{{ form.title.value }}">
+            {% else %}
+                <p class="image-list-empty">Вставьте ссылку на файл, и здесь появится превью.</p>
+            {% endif %}
+        </section>
+    </div>
 </main>
 {% endblock %}

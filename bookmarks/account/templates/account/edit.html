@@ -2,9 +2,14 @@
 {% block title %}Редактирование вашего аккаунта{% endblock %}
 
 {% block content %}
-<main class="page">
-    <section class="auth-card">
-        <h1>Редактирование вашего аккаунта</h1>
+<main class="workspace">
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Аккаунт</p>
+            <h1>Редактирование вашего аккаунта</h1>
+        </div>
+    </header>
+    <section class="panel composer">
         <p class="auth-lead">Вы можете редактировать ваш аккаунт, используя форму ниже:</p>
         <form class="auth-form" method="post" enctype="multipart/form-data">
             {% csrf_token %}

@@ -5,51 +5,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="preload" href="{% static 'fonts/manrope-cyrillic.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/manrope-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=20261204-auth">
 </head>
-<body>
-    <header class="topbar">
+<body class="{% block body_class %}app{% endblock %}">
+    <div class="{% if request.user.is_authenticated %}shell{% else %}guest-shell{% endif %}">
         {% if request.user.is_authenticated %}
-            <ul class="menu">
-                <li {% if section == "dashboard" %}class="selected"{% endif %}>
-                    <a href="{% url 'dashboard' %}">Панель управления</a>
-                </li>
-                <li {% if section == "images" %}class="selected"{% endif %}>
-                    <a href="{% url 'images:list' %}">Изображения</a>
-                </li>
-                <li {% if section == "people" %}class="selected"{% endif %}>
-                    <a href="{% url 'user_list' %}">Пользователи</a>
-                </li>
-            </ul>
-        {% endif %}
-        <div class="user-wrap">
-            <span class="user">
-                {% if request.user.is_authenticated %}
-                    Добро пожаловать, {{ request.user.first_name|default:request.user.username }}!
+            <aside class="sidebar">
+                <a class="brand" href="{% url 'dashboard' %}">Закладки</a>
+                <ul class="menu">
+                    <li {% if section == "dashboard" %}class="selected"{% endif %}>
+                        <a href="{% url 'dashboard' %}">Панель</a>
+                    </li>
+                    <li {% if section == "images" %}class="selected"{% endif %}>
+                        <a href="{% url 'images:list' %}">Изображения</a>
+                    </li>
+                    <li {% if section == "people" %}class="selected"{% endif %}>
+                        <a href="{% url 'user_list' %}">Люди</a>
+                    </li>
+                </ul>
+                <div class="sidebar-user">
+                    <p class="sidebar-name">{{ request.user.first_name|default:request.user.username }}</p>
                     <form class="logout-form" method="post" action="{% url 'logout' %}">
                         {% csrf_token %}
                         <button type="submit">Выход</button>
                     </form>
-                {% else %}
+                </div>
+            </aside>
+        {% else %}
+            <aside class="guest-brand">
+                <a class="brand" href="{% url 'login' %}">Закладки</a>
+                <div class="guest-art" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <h2>Картинки с любых страниц и лента людей, на которых вы подписаны.</h2>
+            </aside>
+        {% endif %}
+        <div class="{% if request.user.is_authenticated %}shell-body{% else %}guest-main{% endif %}">
+            {% if not request.user.is_authenticated %}
+                <header class="topbar">
                     <a href="{% url 'login' %}">Вход</a>
-                {% endif %}
-            </span>
-            {% if messages %}
-                <ul class="messages">
-                    {% for message in messages %}
-                        <li class="{{ message.tags }}">
-                            <span>{{ message }}</span>
-                            <button type="button" class="close" aria-label="Закрыть">×</button>
-                        </li>
-                    {% endfor %}
-                </ul>
-                <script src="{% static 'js/messages.js' %}" defer></script>
+                    <a href="{% url 'register' %}">Регистрация</a>
+                </header>
             {% endif %}
+            {% include "account/messages.html" %}
+            {% block content %}{% endblock %}
         </div>
-    </header>
-
-    {% block content %}
-    {% endblock %}
+    </div>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
