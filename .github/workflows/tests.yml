@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - run: flake8
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: mysocialsite
+          POSTGRES_USER: mysocialsite
+          POSTGRES_PASSWORD: mysocialsite
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mysocialsite -d mysocialsite"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SECRET_KEY: ci-secret
+      DEBUG: "True"
+      POSTGRES_DB: mysocialsite
+      POSTGRES_USER: mysocialsite
+      POSTGRES_PASSWORD: mysocialsite
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - run: pytest
