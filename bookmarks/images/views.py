@@ -1,12 +1,16 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db.models import Prefetch
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from actions.utils import create_action
 from .forms import ImageCreateForm
 from .models import Image
+
+User = get_user_model()
 
 
 @login_required
@@ -28,7 +32,12 @@ def image_create(request):
 
 
 def image_detail(request, id, slug):
-    image = get_object_or_404(Image, id=id, slug=slug)
+    liked_users = User.objects.select_related('profile')
+    image = get_object_or_404(
+        Image.objects.prefetch_related(Prefetch('users_like', queryset=liked_users)),
+        id=id,
+        slug=slug,
+    )
     return render(request, 'images/image/detail.html', {'section': 'images', 'image': image})
 
 

@@ -56,14 +56,26 @@ def edit(request):
 
 @login_required
 def user_list(request):
-    users = User.objects.filter(is_active=True)
+    users = User.objects.filter(is_active=True).select_related('profile')
     return render(request, 'account/user/list.html', {'section': 'people', 'users': users})
 
 
 @login_required
 def user_detail(request, username):
-    user = get_object_or_404(User, username=username, is_active=True)
-    return render(request, 'account/user/detail.html', {'section': 'people', 'user': user})
+    user = get_object_or_404(
+        User.objects.select_related('profile'),
+        username=username,
+        is_active=True,
+    )
+    is_following = (
+        request.user != user
+        and user.followers.filter(pk=request.user.pk).exists()
+    )
+    return render(request, 'account/user/detail.html', {
+        'section': 'people',
+        'user': user,
+        'is_following': is_following,
+    })
 
 
 @login_required

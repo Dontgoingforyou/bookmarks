@@ -13,7 +13,7 @@
         <a href="{{ image.image.url }}">
             <img class="image-detail" src="{% thumbnail image.image 300x0 %}" alt="{{ image.title }}">
         </a>
-        {% with total_likes=image.users_like.count user_likes=image.users_like.all %}
+        {% with total_likes=image.total_likes user_likes=image.users_like.all %}
             <div class="image-likes">
                 <p class="image-likes-count">
                     <span class="count">

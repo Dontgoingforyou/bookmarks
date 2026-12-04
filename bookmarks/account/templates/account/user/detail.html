@@ -33,8 +33,8 @@
                         class="follow-button"
                         data-url="{% url 'user_follow' %}"
                         data-id="{{ user.id }}"
-                        data-action="{% if request.user in user.followers.all %}unfollow{% else %}follow{% endif %}">
-                    {% if request.user in user.followers.all %}
+                        data-action="{% if is_following %}unfollow{% else %}follow{% endif %}">
+                    {% if is_following %}
                         Отписаться
                     {% else %}
                         Подписаться

@@ -17,6 +17,7 @@ class Image(models.Model):
     image = models.ImageField('Изображение', upload_to='images/%d/%m/%Y/')
     description = models.TextField('Описание', blank=True)
     created_at = models.DateTimeField('Дата создания', auto_now_add=True)
+    total_likes = models.PositiveIntegerField('Всего лайков', default=0)
     users_like = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         verbose_name='Понравившееся фото',
@@ -29,6 +30,7 @@ class Image(models.Model):
         verbose_name_plural = 'Изображения'
         indexes = [
             models.Index(fields=['-created_at']),
+            models.Index(fields=['-total_likes']),
         ]
         ordering = ['-created_at']
 
