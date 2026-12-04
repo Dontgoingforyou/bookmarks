@@ -20,6 +20,9 @@
                         <span class="total">{{ total_likes }}</span>
                         <span class="likes-label">лайк{{ total_likes|russian_pluralize:",а,ов" }}</span>
                     </span>
+                    <span class="count">
+                        {{ total_views }} просмотр{{ total_views|russian_pluralize:",а,ов" }}
+                    </span>
                 </p>
                 <a href="#"
                    class="image-like-button"

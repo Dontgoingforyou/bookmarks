@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static russian_pluralize thumbnail %}
+
+{% block title %}Лучшие изображения{% endblock %}
+
+{% block content %}
+<main class="page">
+    <section class="auth-card">
+        <h1>Лучшие изображения</h1>
+        <ul class="image-list">
+            {% for image in most_viewed %}
+                <li class="image-item">
+                    <a href="{{ image.get_absolute_url }}">
+                        <img src="{% thumbnail image.image 300x0 %}" alt="{{ image.title }}">
+                        <div class="image-info">
+                            <h2>{{ image.title }}</h2>
+                            <p class="image-description">{{ image.description }}</p>
+                        </div>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+</main>
+{% endblock %}
