@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from django.urls import reverse_lazy
+from django.utils.csp import CSP
 from dotenv import load_dotenv
 from social_core.pipeline import DEFAULT_AUTH_PIPELINE
 
@@ -46,6 +47,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -154,6 +156,19 @@ MAILERS = {
             'use_ssl': email_use_ssl,
         },
     },
+}
+
+SECURE_CSP_REPORT_ONLY = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF],
+    'style-src': [CSP.SELF],
+    'img-src': [CSP.SELF],
+    'font-src': [CSP.SELF],
+    'connect-src': [CSP.SELF],
+    'form-action': [CSP.SELF],
+    'base-uri': [CSP.SELF],
+    'object-src': [CSP.NONE],
+    'frame-ancestors': [CSP.SELF],
 }
 
 ABSOLUTE_URL_OVERRIDES = {

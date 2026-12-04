@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from .forms import UserRegistrationForm, UserEditForm, ProfileEditForm
 from django.shortcuts import render, get_object_or_404
 from django.contrib import messages
+from django.db.models import FETCH_PEERS
 from .models import Profile, Contact
 from django.contrib.auth import get_user_model
 from django.http import JsonResponse
@@ -56,7 +57,11 @@ def edit(request):
 
 @login_required
 def user_list(request):
-    users = User.objects.filter(is_active=True).select_related('profile')
+    users = (
+        User.objects.filter(is_active=True)
+        .select_related('profile')
+        .fetch_mode(FETCH_PEERS)
+    )
     return render(request, 'account/user/list.html', {'section': 'people', 'users': users})
 
 

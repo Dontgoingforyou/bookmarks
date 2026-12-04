@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.db.models import Prefetch
+from django.db.models import FETCH_PEERS, Prefetch
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -68,7 +68,7 @@ def image_like(request):
 
 @login_required
 def image_list(request):
-    images = Image.objects.all()
+    images = Image.objects.fetch_mode(FETCH_PEERS)
     paginator = Paginator(images, 8)
     page = request.GET.get('page')
     images_only = request.GET.get('images_only')
@@ -81,7 +81,7 @@ def image_list(request):
             return HttpResponse('')
         images = paginator.page(paginator.num_pages)
     if images_only:
-        return render(request, 'images/image/list_images.html', {'section': 'images', 'images': images})
+        return render(request, 'images/image/list.html#cards', {'section': 'images', 'images': images})
     return render(request, 'images/image/list.html', {'section': 'images', 'images': images})
 
 
@@ -89,6 +89,6 @@ def image_list(request):
 def image_ranking(request):
     image_ranking = r.zrange('image_ranking', 0, 9, desc=True)
     image_ranking_ids = [int(id) for id in image_ranking]
-    most_viewed = list(Image.objects.filter(id__in=image_ranking_ids))
+    most_viewed = list(Image.objects.filter(id__in=image_ranking_ids).fetch_mode(FETCH_PEERS))
     most_viewed.sort(key=lambda x: image_ranking_ids.index(x.id))
     return render(request, 'images/image/ranking.html', {'section': 'images', 'most_viewed': most_viewed})
